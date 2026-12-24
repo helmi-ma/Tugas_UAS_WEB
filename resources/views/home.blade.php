@@ -200,7 +200,7 @@
                     </button>
                 </div>
 
-                <div class="absolute -bottom-5 left-3 z-30 rounded-2xl border border-border/70 bg-white p-4 shadow-xl sm:-left-5 sm:p-5">
+                <div class="absolute -bottom-5 left-3 z-[110] rounded-2xl border border-border/70 bg-white p-4 shadow-xl sm:-left-5 sm:p-5">
                     <div class="flex items-center gap-3">
                         <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary text-2xl">
                             ❤️
@@ -217,7 +217,7 @@
                     </div>
                 </div>
 
-                <div class="absolute -right-3 -top-5 z-30 hidden rounded-2xl border border-border/70 bg-white px-5 py-3 shadow-lg sm:block">
+                <div class="absolute -right-3 -top-5 z-[110] hidden rounded-2xl border border-border/70 bg-white px-5 py-3 shadow-lg sm:block">
                     <div class="flex items-center gap-2">
                         <span class="text-xl">🐾</span>
                         <span class="text-xs font-bold text-primary">
