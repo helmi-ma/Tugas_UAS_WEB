@@ -1,59 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PetCare - Platform Adopsi dan Perawatan Hewan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web berbasis **Laravel 12** yang berfungsi sebagai penyedia RESTful API JSON sekaligus antarmuka pengguna (Blade + JavaScript Fetch API) untuk pengelolaan katalog, pencarian, serta alur pengajuan dan persetujuan adopsi hewan secara asinkron.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Deskripsi Tema & Fitur Utama
+**PetCare** adalah platform adopsi hewan yang menghubungkan calon pengadopsi (*adopter*) dengan pengelola (*admin*).
+- **Publik / Guest:** Melihat katalog hewan, detail hewan, pencarian, filter (kategori, gender, status, rentang usia), *sorting*, dan *pagination*.
+- **Adopter:** Registrasi & login (Sanctum), melihat profil, mengajukan adopsi, serta memantau riwayat dan status pengajuan pribadi.
+- **Admin:** Manajemen penuh (CRUD) kategori hewan, data hewan (termasuk unggah & hapus foto otomatis), serta menyetujui atau menolak pengajuan adopsi.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Arsitektur & Teknologi
+- **Backend:** Laravel 12 (PHP) — RESTful API
+- **Frontend:** Laravel Blade, Vite, JavaScript (Fetch API)
+- **Autentikasi:** Laravel Sanctum (Bearer Token) & Role Middleware (`admin`, `adopter`)
+- **Database:** MySQL (`petcare_db`) via Laragon
+- **Dokumentasi API:** Lihat file [`API.md`](./API.md)
+- **Repositori:** https://github.com/helmi-ma/Tugas_UAS_WEB.git
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Struktur Database & Relasi (ERD)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Project ini menggunakan 4 tabel utama yang saling berelasi menggunakan Eloquent ORM:
 
-## Laravel Sponsors
+```mermaid
+erDiagram
+    USERS ||--o{ ADOPTION_APPLICATIONS : "mengajukan (1:N)"
+    CATEGORIES ||--o{ PETS : "memiliki (1:N)"
+    PETS ||--o{ ADOPTION_APPLICATIONS : "diajukan untuk (1:N)"
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        enum role "admin | adopter"
+        timestamps created_at_updated_at
+    }
 
-### Premium Partners
+    CATEGORIES {
+        bigint id PK
+        string name UK
+        text description
+        timestamps created_at_updated_at
+    }
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+    PETS {
+        bigint id PK
+        bigint category_id FK
+        string name
+        string species
+        string breed
+        integer age "dalam bulan"
+        enum gender "male | female"
+        text description
+        string image_path
+        enum status "available | adopted"
+        timestamps created_at_updated_at
+    }
 
-## Contributing
+    ADOPTION_APPLICATIONS {
+        bigint id PK
+        bigint user_id FK
+        bigint pet_id FK
+        text reason
+        enum status "pending | approved | rejected"
+        timestamps created_at_updated_at
+    }
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Ringkasan Relasi:**
+- **User → AdoptionApplication (One-to-Many):** Satu pengguna dapat membuat banyak pengajuan adopsi.
+- **Category → Pet (One-to-Many):** Satu kategori memiliki banyak data hewan.
+- **Pet → AdoptionApplication (One-to-Many):** Satu hewan bisa menerima banyak pengajuan, namun hanya **satu** yang dapat berstatus `approved` (pengajuan `pending` lainnya otomatis berubah menjadi `rejected`).
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Langkah Instalasi & Menjalankan Proyek
 
-## Security Vulnerabilities
+Pastikan **PHP**, **Composer**, **Node.js**, **NPM**, dan **Laragon (MySQL)** sudah terinstal dan aktif.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. **Clone Repositori**
+   ```bash
+   git clone https://github.com/helmi-ma/Tugas_UAS_WEB.git
+   cd Tugas_UAS_WEB
+   ```
 
-## License
+2. **Install Dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+3. **Konfigurasi Environment**
+   Salin file `.env.example` menjadi `.env`:
+   ```bash
+   copy .env.example .env
+   ```
+   Generate application key:
+   ```bash
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database di dalam `.env`:
+   ```env
+   APP_NAME=PetCare
+   APP_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=petcare_db
+   DB_USERNAME=root
+   DB_PASSWORD=
+   FILESYSTEM_DISK=public
+   ```
+
+4. **Migrasi & Seeding Database**
+   ```bash
+   php artisan config:clear
+   php artisan migrate
+   php artisan db:seed --class=AdminUserSeeder
+   php artisan db:seed --class=PetSeeder
+   ```
+   *(Jangan jalankan `migrate:fresh` jika menggunakan database yang sudah berisi data).*
+
+5. **Hubungkan Storage Foto**
+   ```bash
+   php artisan storage:link
+   ```
+
+6. **Jalankan Server** (buka 2 terminal berbeda di folder `Tugas_UAS_WEB`)
+   - **Terminal 1:** `php artisan serve`
+   - **Terminal 2:** `npm run dev`
+
+7. **Akses Aplikasi**
+   - Web App: `http://127.0.0.1:8000`
+   - API Base URL: `http://127.0.0.1:8000/api`
+
+---
+
+## Kredensial Akun Uji (Demo)
+
+| Role | Nama | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **Admin** | Admin PetCare | `admin@petcare.test` | `password123` |
+| **Adopter** | *(Daftar melalui halaman Register)* | - | - |
+
+---
+
+## Pembagian Tugas Tim
+
+| Anggota | Tanggung Jawab |
+| :--- | :--- |
+| **Helmi** | Setup Laravel, konfigurasi database, autentikasi Sanctum, middleware & role |
+| **Brilli** | CRUD kategori, data & foto hewan, filter/pagination katalog, sistem pengajuan adopsi & pengujian backend |
+| **Rudi** | Desain antarmuka frontend, dashboard admin & adopter, integrasi API (Fetch) |
+| **Diyah** | Dokumentasi (`README.md`, `API.md`, ERD) |
+| **Vina** | Laporan, PPT, panduan penggunaan, dan persiapan demo |
